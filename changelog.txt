@@ -1,3 +1,8 @@
+1.8.290
+- Optional device-local Avoid DTS sources setting excludes reported DTS variants from manual selection, Auto Play, retries and Up Next; disabled by default.
+- Tighten Playback info logo spacing and sizing; keep the MEL label separate.
+- Retain Player 0.1.54 and native preview decoder 0.2.1.
+
 Native preview decoder 0.2.1 (app remains 1.8.289)
 - Reduce cached-read overhead on Android by reading the persistent session index in bounded 256 KiB chunks. Keep the five-second deadline, data limits, cancellation and existing preview quality.
 - A synthetic 1080p MP4 with slow local proxy scheduling times out twice on 0.2.0; 0.2.1 returns its first picture in 4.455s and its cached repeat in 0.012s. Actual Fire Stick recovery remains to be confirmed.
