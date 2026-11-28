@@ -1,3 +1,8 @@
+1.8.292
+- Windy Night Cotswolds fireplace with a one-time offline media download with countdown and refuelling; the video and 5.1.2 track are included in the separate download.
+- Player 0.1.56 uses SF Pro and lower-left positioning for the Aerial clock.
+- Back immediately dismisses the fireplace while pending playback remains guarded.
+
 1.8.291
 - Add a local one-hour fireplace in Settings > Appearance; OK reveals Add a log, OK again refuels, Back exits.
 - Player 0.1.55 adds a clock and regional date to Aerial with an optional Skin Settings switch.
