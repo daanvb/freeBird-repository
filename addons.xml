@@ -1,8 +1,8 @@
 <?xml version='1.0' encoding='utf-8'?>
-<addons><addon id="script.freebird" name="freeBird" version="1.8.290" provider-name="daanvb">
+<addons><addon id="script.freebird" name="freeBird" version="1.8.291" provider-name="daanvb">
   <requires>
     <import addon="xbmc.python" version="3.0.0" />
-    <import addon="skin.freebird" version="0.1.54" />
+    <import addon="skin.freebird" version="0.1.55" />
     <import addon="resource.uisounds.appletv" version="0.0.2" />
     <import addon="script.module.qrcode" version="6.1.0+matrix.3" optional="true" />
     <import addon="script.module.inputstreamhelper" version="0.6.1" />
@@ -24,7 +24,7 @@
     <license>GPL-2.0-or-later</license>
     <website>https://daanvb.github.io/freeBird-repository/</website>
     <source>https://github.com/daanvb/freeBird-repository</source>
-    <news>1.8.290 adds an optional device-local Avoid DTS sources setting for manual selection, Auto Play and Up Next. Playback info logos use tighter spacing and consistent sizing. Player remains 0.1.54; native preview decoder remains 0.2.1.</news>
+    <news>1.8.291 adds a one-hour fireplace under Settings &gt; Appearance, with OK to add a log and Back to exit. Player 0.1.55 adds local time and date to Aerial, with a Skin Settings switch. Native preview decoder remains 0.2.1.</news>
     <assets>
       <icon>resources/branding/freebird-icon-v1.png</icon>
       <fanart>resources/branding/freebird-fanart-v1.png</fanart>
@@ -60,7 +60,7 @@
     </assets>
     <news>1.0.6: New repository.freebird identity. Existing installations require the documented one-time app/profile migration.</news>
   </extension>
-</addon><addon id="skin.freebird" name="freeBird Player" version="0.1.54" provider-name="daanvb">
+</addon><addon id="skin.freebird" name="freeBird Player" version="0.1.55" provider-name="daanvb">
   <requires>
     <import addon="xbmc.gui" version="5.17.0" />
     <import addon="screensaver.atv4" version="3.0.3" />

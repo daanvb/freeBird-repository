@@ -1,3 +1,8 @@
+1.8.291
+- Add a local one-hour fireplace in Settings > Appearance; OK reveals Add a log, OK again refuels, Back exits.
+- Player 0.1.55 adds a clock and regional date to Aerial with an optional Skin Settings switch.
+- Native preview decoder remains 0.2.1.
+
 1.8.290
 - Optional device-local Avoid DTS sources setting excludes reported DTS variants from manual selection, Auto Play, retries and Up Next; disabled by default.
 - Tighten Playback info logo spacing and sizing; keep the MEL label separate.

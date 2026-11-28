@@ -55,6 +55,15 @@ retained, including its default 4K/HDR/HEVC choices; display power/CEC and local
 download paths are not copied from another device. If Aerial is disabled or
 unavailable, setup reports that setting as pending rather than claiming success.
 
+With the freeBird Player skin active, Aerial displays a large clock and a smaller
+date in the lower-left corner, with a gentle drift. Both use Kodi's local time and
+regional formats. The overlay is on by default; switch it off under Skin Settings
+→ General → Show time and date on Aerial screensaver. This is a skin layout
+override (`companion/skin.freebird/xml/screensaver-atv4.xml`), not an Aerial fork;
+other skins keep Aerial's own layout. Loading and empty-playlist messages remain
+available, and Aerial retains control of playback, remote dismissal and display
+power. Native rendering and wake behaviour still require device validation.
+
 Client changes are backed up before mutation and retries retain that backup.
 Undo device setup restores values still matching the applied profile and keeps
 subsequent user changes. Skin undo is queued for the next safe shell entry. Network
@@ -81,10 +90,15 @@ then import it on each device including the Shield and restart Kodi. Existing
 master data stays intact until the user explicitly approves a new capture.
 Native Aerial activation still requires a physical-device check after release.
 
-The setup dashboard uses Strem4Kodi branding and responsive phone/desktop layouts.
+The setup dashboard uses freeBird branding and responsive phone/desktop layouts.
 QR approval pages distinguish saving a master from configuring a receiving device
 and show the TV code, request state and next action. The hub also accepts a manually
 entered eight-character code. JSON profile import and setting-name inspection are
 inside Advanced profile tools; values are never displayed. Branding assets use a
 fixed same-host whitelist, with no external fonts or scripts. Origin checks, signed
 secure cookies and CSRF-protected approval forms remain in place.
+
+The live setup dashboard links to `https://daanvb.github.io/freeBird-repository/`
+and its `repository.freebird.zip` installer. The Docker build must include
+`freebird-wordmark-v1.png` and `freebird-icon-v1.png` in both the Dockerfile and
+`.dockerignore` allowlist. Deployments reuse the existing private data volume.
