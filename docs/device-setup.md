@@ -64,6 +64,34 @@ other skins keep Aerial's own layout. Loading and empty-playlist messages remain
 available, and Aerial retains control of playback, remote dismissal and display
 power. Native rendering and wake behaviour still require device validation.
 
+Aerial also shows all 80 entries from Dave Tarnowski's *Disappointing Affirmations:
+Unfollow your dreams!* in shuffled order, one at a time, using SF Pro and nine
+positions above the clock. This collection includes the original strong language.
+Paragraphs follow the book's reading order and relative type hierarchy, adapted
+to 30/37/43/60px SF Pro for the screen. The setup fades in and out before the
+punchline; further follow-up paragraphs receive their own reveal. Each block
+fades over 1.2 seconds, has a reading interval based on word count (at least four
+seconds for setups and six for the final block), and retains its position while
+the complete joke plays. A two-second transition allows the outgoing fade to
+finish before the next block is changed. Complete messages leave a 6–10 second
+gap (including fade-out). The first message waits four seconds after video is
+ready. Messages and positions do not repeat consecutively; every line is used
+before the collection reshuffles. Skin Settings → General → Show humorous
+negative affirmations on Aerial switches them off independently of the clock.
+They need freeBird's background service and the companion skin, use no network
+or stored personal data, and stop when Aerial is dismissed, paused or disabled.
+
+Text © 2024 Dave Tarnowski, published by Chronicle Books. The user supplied the
+collection and confirmed permission for the whole collection on 2 December 2026.
+There is no on-screen source or credit line. Source attribution remains here and
+in the collection module; this does not relicense the text under the application's
+license. Only the affirmation text is included, not the
+book's photographs or PDF. The source-page mapping is retained in
+`lib/disappointing_affirmations.py`; eight two-page spreads are joined into eight
+complete messages. Introduction, dedication, acknowledgments and biography are
+excluded. The book's photo-caption entry is retained verbatim as part of the
+requested whole collection.
+
 Client changes are backed up before mutation and retries retain that backup.
 Undo device setup restores values still matching the applied profile and keeps
 subsequent user changes. Skin undo is queued for the next safe shell entry. Network

@@ -1,3 +1,12 @@
+1.8.294
+- Aerial shows all 80 Disappointing Affirmations in shuffled order, with SF Pro sizes inspired by the book and separately fading setups, punchlines and follow-ups.
+- Messages use random positions clear of the clock and can be switched off independently in Skin Settings > General. No on-screen source/credit line.
+- Player advances to 0.1.57; native preview decoder remains 0.2.1.
+
+1.8.293
+- Correct the Windy Night room artwork and raise the fireplace crackle and overhead ticks.
+- Reduce the low rumble. The revised video downloads once and includes a single 5.1.2 soundtrack.
+
 1.8.292
 - Windy Night Cotswolds fireplace with a one-time offline media download with countdown and refuelling; the video and 5.1.2 track are included in the separate download.
 - Player 0.1.56 uses SF Pro and lower-left positioning for the Aerial clock.
