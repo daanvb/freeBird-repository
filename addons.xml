@@ -86,7 +86,7 @@
       <fanart>resources/freebird-fanart-v1.png</fanart>
     </assets>
   </extension>
-</addon><addon id="screensaver.atv4" name="Aerial" version="3.0.3.2" provider-name="enen92">
+</addon><addon id="screensaver.atv4" name="Aerial" version="3.0.3.3" provider-name="enen92">
 	<requires>
 		<import addon="xbmc.python" version="3.0.0" />
 	</requires>
