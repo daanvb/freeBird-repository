@@ -1,3 +1,6 @@
+1.8.297
+- Resume autoplay when Kodi clears a startup error. Refresh sources on the first retry after a pre-start stop and keep saved alternatives if the refresh returns none.
+
 1.8.296
 - Support the Aerial 3.0.3.7 playback overlay and retain its exit events in diagnostic reports.
 
