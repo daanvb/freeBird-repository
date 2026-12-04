@@ -1,3 +1,6 @@
+1.8.296
+- Support the Aerial 3.0.3.7 playback overlay and retain its exit events in diagnostic reports.
+
 1.8.295
 - Player 0.1.58 expands the static playback synopsis upward above the timeline.
 - Aerial 3.0.3.6 answers clip metadata checks locally during playback and exit.
