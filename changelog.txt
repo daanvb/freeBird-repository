@@ -1,3 +1,7 @@
+1.8.295
+- Player 0.1.58 expands the static playback synopsis upward above the timeline.
+- Aerial 3.0.3.6 answers clip metadata checks locally during playback and exit.
+
 1.8.294
 - Aerial shows all 80 Disappointing Affirmations in shuffled order, with SF Pro sizes inspired by the book and separately fading setups, punchlines and follow-ups.
 - Messages use random positions clear of the clock and can be switched off independently in Skin Settings > General. No on-screen source/credit line.

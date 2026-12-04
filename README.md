@@ -8,7 +8,7 @@
 
 freeBird is daanvb’s independent Kodi addon: a cinematic browsing interface, clearer source selection and configurable playback, using your Stremio account and installed addons. Kodi handles video playback; freeBird supplies its own browsing interface and an optional companion player skin.
 
-**Latest release: freeBird 1.8.294 · Player 0.1.57 · Repository 1.0.6.** [Install and update](https://daanvb.github.io/freeBird-repository/) · [Full changelog](changelog.txt)
+**Latest release: freeBird 1.8.295 · Player 0.1.58 · Repository 1.0.6.** [Install and update](https://daanvb.github.io/freeBird-repository/) · [Full changelog](changelog.txt)
 
 **Aerial screensaver:** 80 Disappointing Affirmations fade through their setups and punchlines, with SF Pro sizes inspired by the book and random positions clear of the clock. Toggle them under Skin Settings > General. Native preview decoder remains 0.2.1. Actual Kodi rendering and wake behaviour still require device validation.
 
