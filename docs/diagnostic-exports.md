@@ -2,6 +2,8 @@
 
 Settings > Troubleshooting now includes **Send diagnostic report now**. It requests an immediate upload by the existing service, using the same opt-in and token as automatic reports. Check Diagnostic export for the verified upload result.
 
+For a Live TV failure, reproduce it once and send a report immediately afterwards. The technical excerpts include fixed freeBird checkpoints for stream preparation, Kodi handoff and licence relay, plus recognised InputStream Adaptive manifest, Widevine initialisation and licence errors. A successful relay records that the broadcaster returned a licence. Kodi still has to accept it and start playback. The report carries no channel names, playback URLs, request data, licence contents or raw Widevine messages. The upload works over the internet using the configured private reporting destination.
+
 Focused app evidence includes the last UI action and allocation/modal/return stage, an app-session marker that survives termination, and short fingerprints of the installed search/window source files. A session without a matching live Kodi lease is reported as interrupted; this can mean a crash, forced close, power loss, or interrupted shutdown, and is not proof of a native crash. Normal closure and caught Python exceptions are recorded separately.
 
 No titles, queries, URLs, exception messages, paths or session tokens are included in these additional fields. Android native crash dumps still require platform tools; the app cannot obtain those through Kodi's API.

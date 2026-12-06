@@ -1,3 +1,6 @@
+1.8.298
+- Include Live TV playback and Widevine failures in private diagnostic reports sent from Settings.
+
 1.8.297
 - Resume autoplay when Kodi clears a startup error. Refresh sources on the first retry after a pre-start stop and keep saved alternatives if the refresh returns none.
 
