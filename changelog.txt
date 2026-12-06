@@ -1,3 +1,6 @@
+1.8.299
+- Fix protected Live TV playback on CoreELEC p3i, including Channel 4, Channel 5 and ITV.
+
 1.8.298
 - Include Live TV playback and Widevine failures in private diagnostic reports sent from Settings.
 
