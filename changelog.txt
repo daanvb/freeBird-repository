@@ -1,3 +1,7 @@
+1.8.300
+- Return to source selection at the same resume point when a manual source fails to start or autoplay exhausts its retries.
+- Refresh sources after a failed manual start and before the first retry after a Kodi playback error or startup timeout.
+
 1.8.299
 - Fix protected Live TV playback on CoreELEC p3i, including Channel 4, Channel 5 and ITV.
 
