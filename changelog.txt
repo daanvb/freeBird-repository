@@ -1,3 +1,7 @@
+1.8.301
+- Add Highest bitrate first to Auto Play for Movies, Series and Animated series.
+- Try the next highest reported bitrate after a source fails, up to the configured automatic attempt limit.
+
 1.8.300
 - Return to source selection at the same resume point when a manual source fails to start or autoplay exhausts its retries.
 - Refresh sources after a failed manual start and before the first retry after a Kodi playback error or startup timeout.
