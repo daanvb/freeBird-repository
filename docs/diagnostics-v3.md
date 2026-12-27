@@ -123,9 +123,12 @@ locations. The watchdog also samples owned playback every five seconds and
 records a possible stall after 30 seconds without clock progress. Pauses, seeks,
 fast-forward and rewind are excluded. A later return or end is recorded as
 recovery of the observation. A prolonged Python UI callback visible to the
-service interpreter produces a separate observation after 60 seconds. A modal
-dialog or an intentionally long wait can produce this observation, so it is
-evidence for investigation rather than a confirmed GUI freeze.
+service interpreter produces a separate observation after 60 seconds. Parent
+callbacks suspended inside Nimbus native modal waits are excluded, while active
+child callbacks remain subject to monitoring. A previously prolonged callback
+that enters this modal wait has a separate transition recorded. Other intentional
+long waits can still produce observations, so investigate the stack evidence
+before diagnosing a GUI freeze.
 
 The latest 24 incidents survive restart in the addon profile. A separate
 bounded worker sends them and strict excerpts/counts from current and previous

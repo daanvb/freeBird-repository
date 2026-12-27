@@ -1,3 +1,6 @@
+1.8.304
+- Prevent expected waits for child windows from being reported as UI freezes, while retaining monitoring of active child callbacks.
+
 1.8.303
 - Fix sports quality filtering so provider and broadcaster UHD or 4K branding does not override reported resolution.
 - Sports maximum quality includes lower and unreported resolutions, and the device maximum is checked before playback.
