@@ -1,3 +1,8 @@
+1.8.302
+- Record suspected crashes, service or interface stalls, and playback clock failures with persistent watchdog evidence.
+- Upload bounded incident summaries independently to private GitHub and retain available redacted Kodi logs.
+- Capture one self-contained daily diagnostic report per configured device, retry offline uploads and show the last verified daily upload date.
+
 1.8.301
 - Add Highest bitrate first to Auto Play for Movies, Series and Animated series.
 - Try the next highest reported bitrate after a source fails, up to the configured automatic attempt limit.

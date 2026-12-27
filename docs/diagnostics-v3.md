@@ -110,3 +110,63 @@ the process is killed. The existing restart capture/upload path preserves
 available `kodi.old.log` evidence. Abrupt termination before the worker captures
 an enqueued end can also lose that event; it cannot erase the already saved
 playback bundles.
+
+
+## Persistent incident watchdog
+
+The service samples liveness every 15 seconds. It retains the last observed
+service checkpoint every minute and marks clean shutdowns. On a subsequent
+start an unfinished checkpoint produces an interrupted-service incident with
+its last observed time. Long service tasks (30 seconds or more) preserve the
+static task name, elapsed duration and up to 16 package-relative Python stack
+locations. The watchdog also samples owned playback every five seconds and
+records a possible stall after 30 seconds without clock progress. Pauses, seeks,
+fast-forward and rewind are excluded. A later return or end is recorded as
+recovery of the observation. A prolonged Python UI callback visible to the
+service interpreter produces a separate observation after 60 seconds. A modal
+dialog or an intentionally long wait can produce this observation, so it is
+evidence for investigation rather than a confirmed GUI freeze.
+
+The latest 24 incidents survive restart in the addon profile. A separate
+bounded worker sends them and strict excerpts/counts from current and previous
+Kodi logs to `diagnostics-incidents/<client>.json` in the existing private sync
+repository, even when the main service task or playback is stalled. It uses
+that installation's normal diagnostic client identifier, rechecks enabled
+settings and token before a write, requires a private repository, verifies the
+read-back bytes, and retries after at least a minute. Identical incident lists
+are deduplicated. The normal exporter also includes incidents and captures
+technical log archives earlier, uploading them as soon as playback is idle.
+The normal fifteen-minute cadence still applies to other reports.
+
+This uses the existing private reporting setting and device token. No home
+network access is needed. It cannot run while Kodi is killed, the Python
+runtime is completely frozen, the device is asleep, or the internet is down.
+On restart the surviving heartbeat and available Kodi logs provide evidence;
+Android native crash collection remains permission-dependent. Stack samples
+only cover Python frames visible to the running interpreter. Git history
+retains prior uploaded versions. Real-device testing is required on CoreELEC,
+Fire TV and Shield before relying on incident timing or native crash coverage.
+
+
+## Daily device snapshots
+
+With automatic private diagnostic reports enabled and the existing GitHub token
+configured, the service saves one self-contained report on its first collection
+for each UTC date, even if the normal diagnostic summary has not changed. It
+includes the app summary, incident history and the most recent bounded redacted
+technical text from `kodi.log`, `kodi.old.log` and accessible Android crash
+buffer. It attempts Android capture again each day. Each snapshot records its
+UTC date and capture time so reviewers can identify late or missing reports.
+
+Daily capture uses the existing background worker during playback or idle time.
+Network writes wait for idle playback and are verified by reading the file
+back. Failed writes retry; a device without internet retains the daily files
+locally. The remote path is `diagnostic-daily/<client>/<0..6>.json.gz` and the
+slot is the UTC date ordinal modulo seven. The same date uses the same local
+snapshot across restarts; older dates in a reused slot are replaced after a
+week, including unsent reports. Git history retains prior uploaded versions.
+Each file is limited to less than 1 MiB compressed and 2 MiB expanded. This
+keeps the current daily storage bounded while remaining self-contained when
+periodic log slots rotate. Devices that are powered off or have Kodi closed
+cannot capture a report for that day. Daily diagnostic upload in Troubleshooting
+shows the last verified upload date.
