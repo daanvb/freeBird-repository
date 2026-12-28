@@ -119,10 +119,16 @@ service checkpoint every minute and marks clean shutdowns. On a subsequent
 start an unfinished checkpoint produces an interrupted-service incident with
 its last observed time. Long service tasks (30 seconds or more) preserve the
 static task name, elapsed duration and up to 16 package-relative Python stack
-locations. The watchdog also samples owned playback every five seconds and
-records a possible stall after 30 seconds without clock progress. Pauses, seeks,
-fast-forward and rewind are excluded. A later return or end is recorded as
-recovery of the observation. A prolonged Python UI callback visible to the
+locations. The watchdog also samples owned playback every five seconds on a
+single independent worker and records a possible stall after 30 seconds without
+clock progress. Idle samples make no native Kodi calls; buffering status is queried
+only when the playback clock has stopped advancing. The service loop does not
+wait for this worker. A slow native probe is recorded separately as a playback
+health probe task stall, with bounded stack locations and a recovery event if the
+call returns. No replacement probe is started while one is blocked. Delayed or
+replaced-session samples are discarded before measuring clock progress. Pauses,
+seeks, fast-forward and rewind are excluded. A later return or end is recorded
+as recovery of the observation. A prolonged Python UI callback visible to the
 service interpreter produces a separate observation after 60 seconds. Parent
 callbacks suspended inside Nimbus native modal waits are excluded, while active
 child callbacks remain subject to monitoring. A previously prolonged callback

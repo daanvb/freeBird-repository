@@ -1,3 +1,6 @@
+1.8.308
+- Isolate playback diagnostic queries from the service loop, avoid unnecessary buffering-status reads and record stalled probes separately.
+
 1.8.307
 - Simplify freeBird Settings by leaving P3i scrolling, Dolby Vision/HDR, display, receiver audio and native subtitle preferences in Kodi. Retain the firmware integrations and existing freeBird preferences.
 
