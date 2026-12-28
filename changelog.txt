@@ -1,3 +1,6 @@
+1.8.307
+- Simplify freeBird Settings by leaving P3i scrolling, Dolby Vision/HDR, display, receiver audio and native subtitle preferences in Kodi. Retain the firmware integrations and existing freeBird preferences.
+
 1.8.306
 - Restore frosted sidebar and Settings backgrounds on native-blur Kodi builds by accepting bounded native textures and falling back to the previous blur on texture preparation failure.
 
