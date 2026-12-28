@@ -1,3 +1,6 @@
+1.8.306
+- Restore frosted sidebar and Settings backgrounds on native-blur Kodi builds by accepting bounded native textures and falling back to the previous blur on texture preparation failure.
+
 1.8.305
 - Use native Kodi artwork blur for frosted menus and unwatched episode artwork on supported builds, with a fallback for older builds.
 - Expose supported P3i remote scrolling, Dolby Vision/HDR, display refresh, receiver audio and subtitle preferences.
