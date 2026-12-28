@@ -1,3 +1,9 @@
+1.8.305
+- Use native Kodi artwork blur for frosted menus and unwatched episode artwork on supported builds, with a fallback for older builds.
+- Expose supported P3i remote scrolling, Dolby Vision/HDR, display refresh, receiver audio and subtitle preferences.
+- Show applied Dolby Vision source colour output, HDMI and GUI resolution, and original audio sample rate in playback information.
+- Cancel queued automatic Up Next playback on supported CEC standby or input-switch notifications, and retain matching Kodi-selected forced subtitles.
+
 1.8.304
 - Prevent expected waits for child windows from being reported as UI freezes, while retaining monitoring of active child callbacks.
 
