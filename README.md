@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="https://raw.githubusercontent.com/daanvb/freeBird-repository/main/script.freebird/resources/branding/freebird-icon-v1.png" width="160" alt="freeBird logo">
+  <img src="https://raw.githubusercontent.com/daanvb/freeBird-repository/main/script.freebird/resources/branding/freebird-icon-v2.png" width="160" alt="freeBird logo">
 </p>
 
 # freeBird

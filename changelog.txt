@@ -1,3 +1,8 @@
+1.8.309
+- Refresh freeBird branding with the geometric hummingbird.
+- Refine player scrub bar, chapter menu, cast profiles and audio picker; compact Home, Sports and Settings navigation.
+- Update Player to 0.1.59 and Repository to 1.0.7.
+
 1.8.308
 - Isolate playback diagnostic queries from the service loop, avoid unnecessary buffering-status reads and record stalled probes separately.
 

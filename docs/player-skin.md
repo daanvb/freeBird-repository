@@ -22,7 +22,7 @@ This version does not replace Kodi's home screen with the Strem4Kodi app.
 
 ## Automatic installation from the repository
 
-The app declares `skin.freebird` as a required dependency. The repository feed
+The app declares `skin.strem4kodi` as a required dependency. The repository feed
 includes both ZIPs and their metadata, so Kodi resolves and installs the skin
 when installing or updating Strem4Kodi. Kodi manages future updates normally.
 The skin does not declare a dependency on the app, avoiding a dependency loop;
@@ -43,18 +43,17 @@ bar simple: Play/Pause, Audio, Subtitles, Settings and Media info. The seek bar 
 seek action. Audio and Subtitles open matching two-line track pickers with the
 current choice marked. Subtitles includes Off, Download subtitles and access
 to Kodi's advanced subtitle settings, even if the file has no embedded tracks.
-Settings contains Chapters, ChaptersDB edition selection, Smart credits and picture settings. Back cancels each picker without changing tracks.
+Settings contains Smart credits and picture settings. The Chapters book button opens the chapter menu. Back cancels each picker without changing tracks.
 Selections are discarded if playback moves to another file while a menu is open.
 
 ## Chapters
 
-During playback, open **Settings > Chapters** to see the file's chapter names and
+During playback, open **Chapters > Chapter list** to see the file's chapter names and
 start times and jump to a chapter. The Strem4Kodi chapter picker uses the same positions as the timeline and selects the current chapter on opening. It does not open Kodi's bookmarks menu.
-Saved Kodi bookmarks may also appear in the list; its bookmark buttons retain
-their normal Kodi behavior and local storage.
+The same menu offers Chapter timeline when embedded chapters are available, Watch until chapter, explicit ChaptersDB edition selection for supported titles, and the saved fallback switch.
 
 Embedded chapters come from the playing file or stream and always take priority.
-If there are none, **ChaptersDB fallback** in Strem4Kodi Playback settings adds an
+If there are none, **ChaptersDB fallback** in the Chapters menu enables an
 on-demand lookup for titles identified by IMDb. For series, the season and episode
 must match exactly. Choose the matching edition, then a chapter. Lists with
 invalid, unordered or out-of-range times are rejected; those checks do not prove
@@ -64,7 +63,7 @@ ChaptersDB requests are anonymous, bounded and cached locally for 24 hours in
 `chaptersdb-cache`. Only title identifiers are sent, not stream URLs or account
 keys. Availability varies; the live API examples tested returned no approved
 entries. Missing entries and network failures leave playback untouched. Turn the
-fallback off to use embedded chapters only. This does not change IntroDB or smart
+fallback off to use embedded chapters in Chapter list. Explicit ChaptersDB selection remains available. This does not change IntroDB or smart
 credits, inspect the stream externally or download the full video.
 
 ## Forced subtitles
@@ -112,7 +111,7 @@ five seconds; pause, seeking and open submenus keep the controls available.
 
 ## Build and verification
 
-The complete skin sources are in `companion/skin.freebird`. Build with:
+The complete skin sources are in `companion/skin.strem4kodi`. Build with:
 
 ```text
 python tools/build-player-skin.py --output dist
@@ -167,10 +166,90 @@ they do not independently certify enhancement-layer processing. All skin-owned
 localization references and settings selector choices have an English fallback.
 The panel and artwork retain P3i attribution and its license notice.
 
-Small format logos accompany the detected metadata. Dolby Atmos is shown only
+Bundled codec artwork accompanies the detected metadata, including combined
+TrueHD/Atmos and DD+/Atmos logos, DTS:X and CoreELEC's
+DV/FEL, MEL and VS10 conversion states. Dolby Vision and TrueHD Atmos use the
+app's custom Dolby mark on charcoal 116x64 tiles. FEL requires an explicit
+CoreELEC `video.dovi.el.type=full` or Kodi `HdrDetail=7FEL` report; a known MEL
+runtime state takes priority over the latter. Output conversions retain their
+existing indicators. These refresh with the current playback
+snapshot, so switching audio tracks also replaces or clears the previous logo.
+Within the same identified video/audio stream, an explicit FEL or TrueHD Atmos
+detection survives a later refresh that omits only its layer/extension detail.
+This history is local to the open dialog or playback session. It cannot enable
+a variant from generic initial metadata, cross a file/session/track change, or
+override a known MEL, different profile/carrier or output conversion. Missing
+stream indices do not permit carrying a badge forward.
+Resolution uses a matching rounded tile with the same visible size as the Dolby
+logos: white with dark text for 4K/8K, charcoal with white text for 1080p/720p.
+Selection still follows Kodi's detected dimensions. Dolby Atmos is shown only
 when Kodi reports an Atmos codec extension for the current audio format; a
 track name or release title alone cannot enable it. Unsupported formats retain
 readable text. Asset provenance is recorded alongside the bundled logos.
+
+Home and title details use the app's custom compact hero artwork, independently
+of the player's codec artwork. The displayed formats still follow existing
+metadata and cached source observations before playback; they do not probe the
+file or claim that FEL/MEL is active. An Atmos-only report remains a generic
+source fact; supported-output heroes omit it when the carrier cannot be verified.
+
+Explicit source reports can select the custom `VISION · FEL` and
+`TRUEHD · ATMOS` hero variants. Generic DV, Profile 7, or separate TrueHD and
+Atmos sources/tracks cannot enable them. Static catalogue and PostersPlus
+facts cannot enable these variants. Hero artwork remains white and transparent
+at 28px high; only the long TrueHD Atmos cell widens from 64px to 88px to retain
+caption legibility. Existing accepted assets are unchanged. New artwork is
+generated at native GUI sizes with alpha-aware Lanczos filtering by
+`tools/build-custom-dolby-variants.py`; it does not regenerate existing logos.
+
+All Home and title-hero badge writers share window-local positive variant facts
+for the currently visible title. Once an explicit source/playback result supplies
+FEL or TrueHD Atmos, later generic DV/Atmos metadata cannot replace that badge.
+Only these detailed variants are retained; resolution follows the latest result.
+Explicit matching provider-ID aliases keep metadata enrichment on the same title.
+A different title resets the retained variants, and a stale worker for another
+title cannot write or teach the visible hero. This does not change player Media
+info, persisted format facts or artwork.
+
+### Device-aware hero output
+
+Home and media/title heroes show at most three badges: the highest supported
+resolution, one picture format and one audio format. Filtering runs after the
+shared positive-variant memory, so remembered FEL/Atmos cannot override changed
+hardware/settings. Native settings/capability readings refresh every five seconds;
+the addon's maximum stream quality is read at each render. No settings are changed.
+
+Resolution uses reported display modes/current output and the configured ceiling.
+The available whitelist mode options include native resolutions across refresh
+rates, so a lower browsing mode does not hide higher supported playback modes.
+An incompatible 4K source cannot supply the HDR/audio badges for a separate 1080p
+source. Anonymous per-source capabilities preserve the real alternatives; an old
+flat summary cannot invent a lower-resolution file or assign its HDR/audio to one.
+Supported candidates are ranked separately by resolution, picture format and audio;
+the tags do not guarantee that every combination occurs in one selected stream.
+
+Picture formats follow Kodi's advertised HDR types and allowed HDR metadata,
+CoreELEC DV/VS10 controls and its explicit HDR10+ priority. Converted output labels
+are not invented from a source's native format. As a policy for the user's devices,
+FEL is restricted to an identified Ugoos AM6B+ with a loaded Dolby driver, native DV
+settings and explicit source/playback FEL evidence. Other models cannot get FEL.
+
+Encoded audio requires currently visible/enabled receiver capabilities and enabled
+passthrough; syncing playback to the display disables these badges. Lossless formats
+rank ahead of lossy alternatives. TrueHD Atmos also requires explicit combined
+source evidence and affirmative receiver Atmos capability evidence. TrueHD support
+alone, a generic Atmos source tag, MAT/MLP alone or a device name cannot establish
+Atmos output. If the receiver evidence is unavailable (including on platforms that
+do not expose it), show the verified base format or omit the audio badge.
+
+Unknown capabilities are omitted rather than treated as support. This is a display
+filter, not a change to Auto Play or native playback, and does not certify the HDMI
+chain, every DV profile, FEL enhancement-layer rendering or actual receiver output.
+Existing artwork, filtering quality, sizes and transparency are unchanged.
+
+Capability references: [Kodi HDR info labels](https://kodi.wiki/view/InfoLabels#System),
+[visible/enabled native setting queries](https://github.com/xbmc/xbmc/blob/Omega/xbmc/interfaces/json-rpc/SettingsOperations.cpp),
+and [CoreELEC/P3i output settings](https://github.com/pannal/xbmc/blob/aml-4.9-21.3/system/settings/settings.xml).
 
 ## Seek bar and chapter access
 
