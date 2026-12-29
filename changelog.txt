@@ -1,3 +1,8 @@
+1.8.311
+- Improve navigation responsiveness, bound source and artwork workers and cancel stale requests promptly.
+- Harden cache fallback, poster readiness, cast and Media Info loading, and availability queues.
+- Treat expected window retirement as normal cancellation in service diagnostics.
+
 1.8.310
 - Round the grey timeline end and improve cast/profile and Media Info loading.
 - Prefer episode-specific credits, filter unsupported alternate-name glyphs and cache player layouts.
