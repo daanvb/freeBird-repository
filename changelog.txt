@@ -1,3 +1,8 @@
+1.8.310
+- Round the grey timeline end and improve cast/profile and Media Info loading.
+- Prefer episode-specific credits, filter unsupported alternate-name glyphs and cache player layouts.
+- Player 0.1.60 includes the matching timeline refinement.
+
 1.8.309
 - Refresh freeBird branding with the geometric hummingbird.
 - Refine player scrub bar, chapter menu, cast profiles and audio picker; compact Home, Sports and Settings navigation.

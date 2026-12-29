@@ -1,8 +1,8 @@
 <?xml version='1.0' encoding='utf-8'?>
-<addons><addon id="script.freebird" name="freeBird" version="1.8.309" provider-name="daanvb">
+<addons><addon id="script.freebird" name="freeBird" version="1.8.310" provider-name="daanvb">
   <requires>
     <import addon="xbmc.python" version="3.0.0" />
-    <import addon="skin.freebird" version="0.1.59" />
+    <import addon="skin.freebird" version="0.1.60" />
     <import addon="resource.uisounds.appletv" version="0.0.2" />
     <import addon="script.module.qrcode" version="6.1.0+matrix.3" optional="true" />
     <import addon="script.module.inputstreamhelper" version="0.6.1" />
@@ -24,7 +24,7 @@
     <license>GPL-2.0-or-later</license>
     <website>https://daanvb.github.io/freeBird-repository/</website>
     <source>https://github.com/daanvb/freeBird-repository</source>
-    <news>1.8.309 refreshes freeBird branding with the geometric hummingbird, refines player panels and chapters, and narrows navigation and Settings rails. Player 0.1.59 and Repository 1.0.7 include matching artwork.</news>
+    <news>1.8.310 refines the timeline, cast profiles and Media Info loading, and reuses player layouts to improve menu response. Player 0.1.60 includes the matching rounded timeline edge.</news>
     <assets>
       <icon>resources/branding/freebird-icon-v2.png</icon>
       <fanart>resources/branding/freebird-fanart-v2.png</fanart>
@@ -60,7 +60,7 @@
     </assets>
     <news>1.0.7: Refresh the repository artwork with the new freeBird hummingbird.</news>
   </extension>
-</addon><addon id="skin.freebird" name="freeBird Player" version="0.1.59" provider-name="daanvb">
+</addon><addon id="skin.freebird" name="freeBird Player" version="0.1.60" provider-name="daanvb">
   <requires>
     <import addon="xbmc.gui" version="5.17.0" />
     <import addon="screensaver.atv4" version="3.0.3" />
