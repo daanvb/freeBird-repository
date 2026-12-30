@@ -1,3 +1,8 @@
+1.8.313
+- Add FEL source verification, confirmed CoreELEC reboot and narrower player menus.
+- Improve viewer sync convergence, recovery and diagnostic evidence.
+- Improve sports guide navigation, live stream recovery and live-player UI.
+
 1.8.312
 - Improve scrub thumbnail scheduling and adaptive playback buffer protection.
 - Native decoder 0.2.2 for Android and CoreELEC, with FFmpeg Tools fallback on CoreELEC.

@@ -1,8 +1,8 @@
 <?xml version='1.0' encoding='utf-8'?>
-<addons><addon id="script.freebird" name="freeBird" version="1.8.312" provider-name="daanvb">
+<addons><addon id="script.freebird" name="freeBird" version="1.8.313" provider-name="daanvb">
   <requires>
     <import addon="xbmc.python" version="3.0.0" />
-    <import addon="skin.freebird" version="0.1.60" />
+    <import addon="skin.freebird" version="0.1.61" />
     <import addon="resource.uisounds.appletv" version="0.0.2" />
     <import addon="script.module.qrcode" version="6.1.0+matrix.3" optional="true" />
     <import addon="script.module.inputstreamhelper" version="0.6.1" />
@@ -24,7 +24,7 @@
     <license>GPL-2.0-or-later</license>
     <website>https://daanvb.github.io/freeBird-repository/</website>
     <source>https://github.com/daanvb/freeBird-repository</source>
-    <news>1.8.312 improves seek thumbnails during playback, adds CoreELEC native decoding and upgrades native decoders to 0.2.2 with adaptive buffer protection.</news>
+    <news>1.8.313 adds bounded FEL source verification, CoreELEC reboot controls, improved viewer sync, sports guide and live playback reliability, and narrower player menus.</news>
     <assets>
       <icon>resources/branding/freebird-icon-v2.png</icon>
       <fanart>resources/branding/freebird-fanart-v2.png</fanart>
@@ -60,7 +60,7 @@
     </assets>
     <news>1.0.7: Refresh the repository artwork with the new freeBird hummingbird.</news>
   </extension>
-</addon><addon id="skin.freebird" name="freeBird Player" version="0.1.60" provider-name="daanvb">
+</addon><addon id="skin.freebird" name="freeBird Player" version="0.1.61" provider-name="daanvb">
   <requires>
     <import addon="xbmc.gui" version="5.17.0" />
     <import addon="screensaver.atv4" version="3.0.3" />
