@@ -1,3 +1,7 @@
+1.8.312
+- Improve scrub thumbnail scheduling and adaptive playback buffer protection.
+- Native decoder 0.2.2 for Android and CoreELEC, with FFmpeg Tools fallback on CoreELEC.
+
 1.8.311
 - Improve navigation responsiveness, bound source and artwork workers and cancel stale requests promptly.
 - Harden cache fallback, poster readiness, cast and Media Info loading, and availability queues.

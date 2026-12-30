@@ -1,12 +1,304 @@
 # Experimental seek preview images
 
+Release versions are app **1.8.289**, Player **0.1.54** and Android preview
+decoder **0.2.0**. Android's persistent-session implementation is described in
+[the session implementation notes](seek-preview-session-prototype.md).
+
+## Unreleased adaptive playback-buffer scheduling
+
+Kodi Omega/Piers exposes an absolute cached position through
+[Player.GetProperties](https://kodi.wiki/view/JSON-RPC_API/v14.2.0).
+Its GUI progress-cache label rounds to an integer, while JSON-RPC supplies
+a numeric percentage. On a two-hour film the previous half-percent safety
+deduction could remove 36 seconds from the estimated available buffer.
+The new asynchronous probe uses paired playback and cache percentages when
+the coarse estimate is low. It rejects invalid/delayed samples, unrelated
+playheads and non-normal playback, ages samples conservatively, and never
+blocks the service or queues overlapping native calls. Rounded telemetry
+remains the conservative fallback.
+
+With precise evidence, freeBird reserves eight seconds of estimated playback
+headroom plus a one-second measurement margin and sample age. A foreground
+picture may start with ten seconds of adjusted headroom using a two-second
+job deadline, growing to the existing five-second limit as the buffer
+increases. Remote socket time is bounded by the same deadline. A failed
+short attempt may use the existing one retry if it cached new data; otherwise
+it cools down until headroom improves or a later attempt is due. During
+buffering, seeking, fast-forward/rewind or stale/low telemetry, new reads
+stop and cached pictures remain available. After a playhead jump the worker
+waits for fresh buffer evidence, with a bounded fallback window for builds
+without usable precise RPC data.
+
+Native index preparation requires five seconds of fresh evidence with at
+least 18 seconds of adjusted headroom when precise telemetry is available
+(the original 25-second requirement remains for coarse estimates).
+Once the index is warm, the worker can generate nearby keyframes during
+ordinary playback, with at most one speculative picture every eight
+seconds. Focus replaces background work immediately. Speculative bandwidth
+is bounded to 16 MiB in a rolling minute, including preparation, with one
+picture's allowance reserved; the existing aggregate 64 MiB/60-second and
+8 MiB/picture limits remain. That accounting survives decoder recreation.
+
+A synthetic two-hour timeline with a rounded cache value of 50% formerly
+blocked previews despite 14 seconds of observed headroom. The new scheduler
+generated during unpaused playback, cancelled an active job when the buffer
+fell below its reserve, and resumed after refill. A two-second decoder budget
+produced four prepared 4K HEVC thumbnails in 0.340–0.500 seconds each, charging
+256 KiB per picture at 150 ms origin latency and 2 MiB/s.
+
+In a separate 20-second host playback test with a shared 2 MiB/s origin,
+index preparation and one nearby picture both completed while playback
+continued at 1.005× real time; the control ran at 1.002×. Maximum decoder
+progress gaps were 0.323s with preview work and 0.299s without it.
+These are synthetic tests, not proof of a guaranteed physical-device
+buffer level. Kodi cache settings are unchanged and bandwidth shortages
+can still require preview work to wait.
+
+## Unreleased shared native decoder 0.2.2 optimisation
+
+The Android/Google TV/Fire TV/Shield and CoreELEC native libraries now use
+the same high-resolution preview optimisation. Standalone keyframes above
+1080p omit in-loop filtering before scaling to the existing 384×216 image;
+low-resolution pictures retain normal filtering. No second hardware decoder
+is opened, and the existing memory-retirement and I/O budgets remain.
+
+Alternating three rounds of five synthetic 4K HEVC targets on each QEMU
+ARM architecture produced these median decode-phase timings:
+
+| Architecture | Before | After |
+| --- | --- | --- |
+| ARMv7 | 549.3 ms | 504.8 ms |
+| AArch64 | 423.5 ms | 349.2 ms |
+
+Mean absolute RGB difference across five scaled pictures was 0.20–0.27
+levels out of 255. A final AArch64 repeat measured 407.2 to 359.9 ms. These are 8–18% decode-phase gains in emulation,
+not a device benchmark or a guarantee about all video contents.
+
+The previous eight-stream demuxer limit rejected synthetic MKV and MP4
+remuxes with one video, four audio and ten subtitle tracks. Both now generate
+correct pictures. Up to 64 streams are permitted; a 65th sentinel makes
+truncated lists fail cleanly. Only the chosen video stream is decoded.
+A separate decoder-client regression also found that a failed preparation
+could retain a stale result after close, preventing preparation for the
+next source. Native source retirement now clears that exact owner's result
+while retaining protection for replacement playback.
+
+All four Android and four CoreELEC packages are prepared at version 0.2.2.
+The shared software changes do not require a device-specific acceleration
+API. Android hardware acceleration remains a candidate for a physical-device
+experiment: [MediaCodec's concurrent-instance capacity](https://developer.android.com/reference/android/media/MediaCodecInfo.CodecCapabilities#getMaxSupportedInstances())
+is an upper bound, and actual capacity can be lower while the main player
+decodes 4K. No second hardware decoder is enabled in this release candidate. Physical Android runtime and playback testing are still required.
+
+## Unreleased CoreELEC persistent decoder 0.2.2
+
+The existing Android native index/session decoder now builds for CoreELEC
+Kodi 21 (Omega) and 22 (Piers), with ARMv7 hard-float and AArch64 variants.
+The native addon is requested when previews are explicitly enabled; an
+installed/enabled native decoder takes priority, and FFmpeg Tools remains
+available if the native addon is absent, disabled or cannot initialise.
+The existing opt-in setting, source eligibility, single worker, cancellation,
+preparation gate, time limits and network budgets remain in effect.
+
+All four packages pass ELF architecture, Linux platform tag, Kodi ABI, glibc
+2.36 ceiling, symbol export and ZIP validation. The QEMU ARM harness generated
+64 small H.264 and 10-bit HEVC pictures in MKV/MP4 with verified timestamps,
+scene colours, index reuse and lease renewal. The 8.20 GB synthetic MKV and
+24-second 4K HEVC fixture also succeeded across eight distant/backward
+selections for each ARM architecture. At 150 ms origin response delay and
+2 MiB/s shared throughput, the prepared large MKV selections took
+0.312–0.410 seconds and 256 KiB charged per new picture after about 1.1 seconds
+of index preparation. The prepared 4K HEVC selections took 0.676–1.018 seconds
+and 256 KiB each, after about 0.44 seconds of preparation.
+
+For comparison, the host FFmpeg 5.1 executable backend timed out at all four
+distant positions in the same large MKV, charging 6.5 MiB per attempt. It
+completed the four 4K pictures in 0.905–4.340 seconds, charging approximately
+7.71 MiB total. The native 4K path charged about 1.25 MiB including preparation.
+This is a synthetic data/read comparison using the host executable and
+QEMU ARM native libraries, not a physical CoreELEC speed measurement.
+See the [build and verification instructions](../companion/vfs.freebird.preview/README.md).
+The packages have not been installed or published.
+
+## Unreleased scrub scheduling improvements
+
+Opening the scrubber can start decoder discovery immediately, including during
+the initial five-second background warmup. Playback eligibility, the background
+warmup and the existing per-picture/rate budgets still apply.
+
+When the dialog follows the normal playhead, an in-flight preview can finish
+while the selected time advances up to five seconds. Explicit remote moves
+retain the 300 ms settle window and cancel obsolete work. For a selected
+position whose speculative background decode failed, the foreground worker can
+try immediately within the existing read allowance.
+
+Offline scheduling regressions cover early foreground startup, moving
+playhead and recovery after background failure. Physical-device latency and
+playback impact need verification.
+
+## Unreleased cache efficiency and external implementations
+
+[service.trickplay](https://github.com/jonnypuma/service.trickplay) uses a
+cached nearby picture until its requested sprite cell becomes available. It
+also recommends individual fast seeks for Amlogic, high-resolution and remote
+files; its sidecar generator is intended for library files and excludes
+HTTP/plugin streams. [Jellyfin](https://github.com/jellyfin/jellyfin/blob/master/MediaBrowser.Model/Configuration/TrickplayOptions.cs)
+supports server-side keyframe-only generation and hardware-assisted extraction.
+[mpv Thumbfast](https://github.com/po5/thumbfast) keeps a thumbnail process alive
+and seeks by keyframe while the cursor moves. [Stremio Origin](https://github.com/stremio-origin/androidtv/blob/8ef1d29417ba75b4b88ad300d31bfb336f09175c/src/core/seekprev.h)
+uses the source keyframe index and prioritises the selected position.
+
+freeBird already uses keyframe-only extraction and a persistent indexed
+decoder on Android. The CoreELEC executable backend still opens FFmpeg for
+each uncached picture. The native CoreELEC extension described above reuses the Android session architecture.
+Server-generated image tiles are attractive when the exact source supplies
+them, but ordinary freeBird HTTP MKV/MP4 sources do not generally include them.
+
+This change adopts progressive cache display. A previously generated picture
+up to ten seconds earlier can show immediately, with its actual timestamp in
+the caption. A stationary explicit selection still requests a closer frame
+within the existing five-second generation window, including during seek
+settling. An unpaused playhead following normal playback reuses the cached
+picture for up to ten seconds, avoiding extra decoder invocations. The
+five-second extraction deadline, rolling bandwidth budget and player
+eligibility remain in force.
+
+The cache worker now accounts for committed JPEG bytes and scans the whole
+cache only at startup, when the size limit is exceeded, or during active
+generation at one-minute intervals. In the offline regression, thirty
+consecutive picture commits require zero further global scans under the
+size limit; exceeding the cap triggers immediate trimming. The existing
+seven-day expiry and 64 MiB storage cap remain.
+
+All 132 preview-related and 25 scrub tests pass, including fallback/refinement,
+seek settling and cache accounting. No device timings or native build were
+performed for this change.
+
+## 1.8.289 CoreELEC preview speed
+
+The user confirms the 1.8.288 timeout fix works on the Ugoos. This follow-up
+reduces waiting before FFmpeg can consume source data. The executable backend
+now delivers up to 32 KiB as each charged 512 KiB range arrives. At most two
+validated upstream responses remain open, matching the two proxy reader slots;
+this avoids repeatedly reopening ranges when FFmpeg overlaps a seek connection.
+All responses close before local decoding, on cancellation and between jobs.
+
+Cache entries retain contiguous received prefixes. Resuming a prefix requests
+only its remaining suffix, with the existing If-Range validator. Every requested
+range is charged in full before opening, including abandoned/failed responses;
+no reservation is refunded. The five-second job limit, 8 MiB picture allowance,
+8 MiB conservative block-cache ceiling and 64 MiB/60-second rolling limit stay.
+The existing single timeout retry also recognises growth of a cached prefix.
+A trickling header must supply all eight identification bytes before use.
+
+Subprocess waiting wakes on completion while rechecking cancellation/deadlines
+at most every 40 ms. The decoder, filter and encoder remain single-threaded.
+Additional decode threads consumed more CPU without a reliable speedup in the
+isolated check; smaller fixed ranges caused a later-position timeout. Neither
+change is included. Native Android readers/packages remain unchanged.
+
+In two alternating rounds with shared throughput, all sixteen generated frames
+and four cached selections pass. Median times (buffered -> incremental) are
+2.001 -> 1.323s for the first selection, 1.301 -> 0.844s at the next keyframe,
+4.141 -> 4.183s near the final GOP, and 1.162 -> 1.141s on a backward seek.
+This is roughly a one-third gain for the first two positions, with effectively
+unchanged later/backward positions. Cached selections need no downloads.
+
+All 3,337 app tests, 127 focused preview checks and 17 metadata checks pass.
+Five real-executable tests produce 35 pictures, including identical buffered/
+incremental pixels and timestamps. Python 3.8 runtime grammar and source/feed
+history safety audits pass.
+
+Use `tools/benchmark-executable-preview.py --fixture
+/output/coreelec-preview-proof/hevc-4k.mkv` in the isolated build container to
+compare readers, alternating their order. It serves the synthetic fixture at
+150 ms response latency with one shared 2 MiB/s throughput limit and verifies
+independent keyframe timestamps. Repeated cached selections perform no decoding
+or downloads. The separate executable verifier compares decoded pixels and
+actual timestamps between buffered and incremental readers for H.264/HEVC in
+MKV/MP4 and 4K HEVC. Real Ugoos speed and foreground playback contention remain
+device checks; this does not promise uniformly fast previews on every source.
+
+## 1.8.288 CoreELEC executable timeout follow-up
+
+The Ugoos/CoreELEC photo on the latest app shows attempt 2 timing out at five
+seconds: 2.8 seconds reading, 3.5 MB received, seven reads and fourteen cache
+hits. The user identifies the source as 4K Dolby Vision; its container and exact
+installed FFmpeg build are unknown. No device or private sync data was accessed.
+
+The executable path's `-skip_frame nokey` can leave the first decoded keyframe
+buffered while FFmpeg reads later GOPs. A synthetic 24-second 3840x2160 10-bit
+HEVC/B-frame MKV reproduces two timeouts with FFmpeg 6.1.1. At 150 ms range latency
+and 2 MiB/s, the retry spends 2.432 seconds reading, receives 3 MiB and hits the
+cache thirteen times. This is a similar reproduced mechanism, not proof of the
+device's exact cause. Restricting probing or adding low-delay/nobuffer flags alone
+did not fix this fixture. FFmpeg documents its [probing and buffering options](https://ffmpeg.org/ffmpeg-all.html#Format-Options).
+
+The executable fix copies one compressed video packet into a temporary
+Matroska clip, then decodes that clip to EOF so the frame is drained immediately.
+Both subprocesses share the original five-second deadline, 8 MiB read allowance,
+rolling budget and cancellation predicate. Only the first sees the bounded
+loopback proxy; the second can read only the generated local clip. Proxy handlers
+are drained between stages. No original address or credentials enter subprocess
+arguments. Logs are consumed with bounded memory and never retained; only the
+numeric copied-packet timestamp is used. Metadata and chapters are omitted.
+
+The timestamp is captured before remuxing, because negative edited-MP4 preroll
+can otherwise become an invented zero timestamp. Up to two half-second seek
+backtracks share the same job budget when MOV selects a future presentation
+frame. Unknown/negative timestamps, future frames and pictures more than five
+seconds before the selection are rejected. One early edited-HEVC fixture still
+returns no preview safely; later positions succeed. This is not a promise of
+universal edited-MP4 coverage.
+
+The first streamed 4K preview now takes 1.995s / 2,020,459 charged bytes; repeat
+0.409s / zero new bytes. A final-GOP request takes 4.118s / 4.5 MiB, so device CPU
+or slower origins can still reach the unchanged ceiling. Four real-executable
+tests pass, covering 25 successful pictures, independent keyframe timestamps,
+scene colours, edited timelines, safe preroll rejection and charged timeout.
+Temporary clips are removed on every normal exit; cache maintenance removes
+abandoned known clips after sixty seconds without touching active/unknown folders.
+
+Reproduce in the isolated build container with `tools/verify-executable-preview.py
+--four-k /output/coreelec-preview-proof/hevc-4k.mkv`. The supplied fixture must be
+synthetic. Use 24 seconds of `testsrc2` at 3840x2160/12 fps, libx265 ultrafast,
+10-bit YUV, keyint/min-keyint 60, scenecut 0 and four B-frames, plus AAC audio.
+The tool also generates small synthetic H.264/HEVC MKV/MP4 fixtures itself.
+CoreELEC 21's official [FFmpeg Tools recipe](https://github.com/CoreELEC/CoreELEC/blob/coreelec-21/packages/addons/addon-depends/ffmpegx/package.mk) builds FFmpeg 6.0.1 with default muxers enabled, consistent with the required Matroska output. The installed device binary has not been inspected.
+
+Actual Ugoos recovery, installed FFmpeg compatibility, Dolby Vision colour and
+foreground playback contention remain unverified. Native Android packages and
+Player remain unchanged by this app update.
+
+## Historical 1.8.286 / decoder 0.1.3 update notes
+
 Update to freeBird **1.8.286** (Player remains **0.1.54**) and, on Android,
-the matching **freeBird preview decoder 0.1.2**, then restart Kodi and enable
+the matching **freeBird preview decoder 0.1.3**, then restart Kodi and enable
 **Playback → Seek preview images (experimental)** in freeBird settings.
 It is off by default and stays local to the device. **Press OK to seek** makes
 testing easier: Left/Right selects a position, OK commits it, and Back cancels.
 The existing release-to-seek mode still works; generating a picture never delays
 or changes the requested seek.
+
+Decoder **0.1.3** addresses another reproduced timeout: Matroska header parsing
+downloaded embedded fonts/cover art before it could seek to the video frame.
+An explicit, disabled-by-default option in the private FFmpeg build skips those
+payloads after validating element bounds. Unknown attachment sizes are rejected.
+Loopback requests and short forward reads are bounded to 32 KiB using
+[FFmpeg's HTTP options](https://ffmpeg.org/ffmpeg-protocols.html#http); this also
+avoids open-ended responses continuing to feed discarded data. The existing
+512 KiB remote cache blocks and all deadlines/data/retry limits remain.
+
+A synthetic 1080p file with 6 MiB of embedded font data timed out on both the
+first attempt and retry with 0.1.2. At 150 ms per request and 2 MiB/s response
+throughput, 0.1.3 produces the first picture in 1.925s, a repeat in 0.063s and a
+new tail frame in 0.470s. Tests with 6/12 MiB attachments skip the interior ranges
+and check the frame colour and timestamp. Both new regressions reject 0.1.2;
+all 13 native tests pass on each SDK. Ten isolated Kodi 20.5 seeks with embedded
+fonts pass in 0.205–0.455s. These are synthetic host results. The user's latest
+Shield photo still shows a five-second reading timeout with about 7.3 MB received;
+we do not know whether that source contains attachments, and recovery remains
+unconfirmed. No device logs/private sync data were accessed.
 
 Decoder **0.1.2** fixes two reproduced failures. First, a decoded keyframe could
 remain buffered while the helper continued reading later GOPs; it now drains
@@ -27,7 +319,7 @@ in 0.114-0.178s. These are host results, not measured Shield performance. The
 previous local failure gate is resolved; the earlier one-off 12s miss was not
 reproduced in those runs, so it is not independently attributed to this fix.
 
-**Update only the installed preview decoder to 0.1.2, then restart Kodi.**
+**Update only the installed preview decoder to 0.1.3, then restart Kodi.**
 The app stays on 1.8.286 and Player on 0.1.54. The five-second/8 MiB picture limits,
 rolling read allowance, cancellation and retry policy all remain. The original
 FFmpeg source archive plus the exact patch and build scripts are distributed
@@ -147,9 +439,9 @@ read/decode limits unchanged. Retry the same source and target after updating.
 ## Pipeline and responsiveness
 
 - `lib/seek_preview.py` owns one cancellable worker in the existing service. Only
-  owned movie/episode playback in the companion skin is eligible. Startup waits
-  five seconds; low/unknown buffer, buffering, resume recovery and native seeking
-  suspend generation. A paused or local file can generate without a network buffer.
+  owned movie/episode playback in the companion skin is eligible. Background startup waits
+  five seconds; opening the scrubber can start decoder discovery immediately.
+  Low/unknown buffer, buffering, resume recovery and native seeking suspend generation. A paused or local file can generate without a network buffer.
 - The dialog exchanges a hashed source identity, session token and latest target
   through window properties. It performs no media I/O. New targets replace the
   plan and cancel obsolete reads; cached nearby frames stay immediately available
@@ -158,8 +450,8 @@ read/decode limits unchanged. Retry the same source and target after updating.
 - From 1.8.283, foreground work requests the selected whole second after 300 ms
   without a target change. It does not round to ten-second buckets or prefetch
   neighbouring positions. Cached pictures remain immediate. Background work
-  uses ten-second playback buckets with at most 16 MiB across playback;
-  there is no distant whole-film scan.
+  uses nearby ten-second buckets with the adaptive 16 MiB rolling-minute allowance
+  described above; there is no distant whole-film scan.
   One decoder runs at a time with one decode/filter thread. There is no second player.
 - `core/seek_preview.py` seeks FFmpeg directly to a keyframe and produces a maximum
   384×216 JPEG. A loopback adapter permits two overlapping range connections from
@@ -203,9 +495,10 @@ read/decode limits unchanged. Retry the same source and target after updating.
 The single fixed preview introduced in 1.8.282 now labels the same selected
 second as the main seek bar. When the keyframe differs, its actual time follows
 in parentheses, such as **1:49 (frame ≈ 1:48)**. Only keyframes at or before the
-selection and no more than five seconds earlier are displayed. A future or
-distant cached frame cannot stand in for the selection. Otherwise the fixed
-box shows a placeholder. Errors belong to their requested position, so moving
+selection are displayed. Newly generated frames must be within five seconds;
+the unreleased cache fallback above can briefly show a previously generated
+frame up to ten seconds earlier with its actual timestamp. Future or more
+distant frames leave the fixed preview box empty. Errors belong to their requested position, so moving
 away from a timed-out target does not carry its error to the next target.
 Cold 4K positions may still take seconds to generate or exceed the unchanged
 five-second/per-frame byte limits; long GOPs can lack a sufficiently close frame.

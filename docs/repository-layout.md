@@ -27,6 +27,8 @@ unchanged.
 - `skin.freebird/`: current player skin and artwork.
 - `vfs.freebird.preview.<omega|piers>.<armv7|aarch64>/`: optional Android native
   seek-preview packages selected by Kodi version and process architecture.
+- `vfs.freebird.preview.coreelec.<omega|piers>.<armv7|aarch64>/`: optional
+  Linux CoreELEC persistent preview packages with distinct architecture tags.
 - `native-preview-sources/`: matching helper/FFmpeg/Kodi SDK source archives,
   build instructions, licenses and checksums for the native decoder release.
 - `repository.freebird/`: current repository installer and artwork.
@@ -43,12 +45,13 @@ Keep current plus previous versions in each package directory. Retain any additi
 
 The cleanup does not touch pre-roll assets, private device-sync data, account credentials or source branches. Git history still consumes storage; this retention policy reduces the deployed Pages site and visible clutter, not historical repository size.
 
-When adding/updating native preview packages, pass all four validated ZIPs to
+When adding/updating native preview packages, pass the four validated ZIPs for
+each affected platform to
 `tools/build-kodi-repository.py --extra-package` and stage their matching source
 archives with `tools/build-native-preview-sources.py`. Later app-only builds
 preserve native entries from the staged feed even though 1.8.280 requests them
 on demand instead of declaring cross-platform app imports. Release verification
-requires all four native packages. Keep already published repository installer
+requires all four Android and all four CoreELEC native packages. Keep already published repository installer
 ZIPs immutable; text line-ending differences in a Windows checkout are not a
 repository version change. Never include build caches or private repository
 history in the matching-source archives.
