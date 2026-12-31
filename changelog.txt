@@ -1,3 +1,6 @@
+1.8.314
+- Allow a bounded wait for native Home activation and distinguish activation failure stages in diagnostics.
+
 1.8.313
 - Add FEL source verification, confirmed CoreELEC reboot and narrower player menus.
 - Improve viewer sync convergence, recovery and diagnostic evidence.
