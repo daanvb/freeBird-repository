@@ -1,3 +1,8 @@
+1.8.315
+- Find FEL directly from the source picker, checking up to 24 candidates with six concurrent readers.
+- Refresh grayscale origami branding across app, Player and repository.
+- Player 0.1.62 and Repository 1.0.8.
+
 1.8.314
 - Allow a bounded wait for native Home activation and distinguish activation failure stages in diagnostics.
 

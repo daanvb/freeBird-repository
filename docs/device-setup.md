@@ -128,5 +128,5 @@ secure cookies and CSRF-protected approval forms remain in place.
 
 The live setup dashboard links to `https://daanvb.github.io/freeBird-repository/`
 and its `repository.freebird.zip` installer. The Docker build must include
-`freebird-wordmark-v2.png` and `freebird-icon-v2.png` in both the Dockerfile and
+`freebird-wordmark-v3.png` and `freebird-icon-v3.png` in both the Dockerfile and
 `.dockerignore` allowlist. Deployments reuse the existing private data volume.
